@@ -801,23 +801,23 @@ footer {
 
 .widget-mode .day-popover-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 18px;
 }
 
 .widget-mode .day-popover-person {
-  min-height: 76px;
-  padding: 15px 18px;
-  border-radius: 15px;
+  min-height: 138px;
+  padding: 20px 24px;
+  border-radius: 18px;
 }
 
 .widget-mode .day-popover-name {
-  font-size: 1.8rem;
-  line-height: 1.2;
+  font-size: 5.4rem;
+  line-height: 1.05;
   white-space: normal;
 }
 
 .widget-mode .day-popover-role {
-  font-size: 0.95rem;
+  font-size: 1.2rem;
 }
 
 .widget-mode .day-number {
@@ -946,6 +946,6 @@ footer {
   }
 
   .widget-mode .day-popover-name {
-    font-size: 1.45rem;
+    font-size: 4.35rem;
   }
 }
