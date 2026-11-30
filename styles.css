@@ -741,7 +741,7 @@ footer {
 }
 
 .widget-mode .day-cell {
-  min-height: 120px;
+  min-height: 138px;
   padding: 10px;
 }
 
@@ -821,9 +821,12 @@ footer {
 }
 
 .widget-mode .day-number {
-  min-width: 30px;
-  height: 30px;
-  font-size: 0.82rem;
+  min-width: 46px;
+  height: 48px;
+  padding: 0 8px;
+  border-radius: 13px;
+  font-size: 2.46rem;
+  line-height: 1;
 }
 
 @media (max-width: 1050px) {
