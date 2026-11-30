@@ -822,8 +822,12 @@ footer {
   background: rgba(247, 249, 246, var(--overlay-alpha));
   backdrop-filter: blur(5px);
   box-shadow: none;
-  pointer-events: auto;
+  pointer-events: none;
   transform: none;
+}
+
+.widget-mode .day-popover.pinned {
+  pointer-events: auto;
 }
 
 .widget-mode .day-popover.visible {

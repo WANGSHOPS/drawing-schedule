@@ -18,6 +18,7 @@
   let toastTimer = null;
   let renderedDayPeople = new Map();
   let popoverHideTimer = null;
+  let popoverPinned = false;
 
   const calendarGrid = document.querySelector("#calendar-grid");
   const calendarTitle = document.querySelector("#calendar-title");
@@ -174,7 +175,11 @@
           const rect = cell.getBoundingClientRect();
           showDayPopover(dayPeople, date, rect.right - 10, rect.top + 20);
         });
-        cell.addEventListener("blur", hideDayPopover);
+        cell.addEventListener("blur", () => {
+          if (!popoverPinned) {
+            hideDayPopover();
+          }
+        });
         cell.addEventListener("keydown", (event) => {
           if (event.key === "Escape") {
             hideDayPopover();
@@ -184,6 +189,7 @@
       cell.addEventListener("click", (event) => {
         if (isWidgetMode) {
           if (dayPeople.length > 0) {
+            popoverPinned = true;
             showDayPopover(dayPeople, date, event.clientX, event.clientY);
           }
           return;
@@ -197,13 +203,16 @@
 
   function hideDayPopover() {
     window.clearTimeout(popoverHideTimer);
+    popoverPinned = false;
+    dayPopover.classList.remove("pinned");
     dayPopover.classList.remove("visible");
     dayPopover.hidden = true;
   }
 
   function scheduleHideDayPopover() {
-    window.clearTimeout(popoverHideTimer);
-    popoverHideTimer = window.setTimeout(hideDayPopover, 60);
+    if (!popoverPinned) {
+      hideDayPopover();
+    }
   }
 
   function showDayPopover(dayPeople, date, x, y) {
@@ -213,6 +222,7 @@
     }
 
     dayPopover.replaceChildren();
+    dayPopover.classList.toggle("pinned", popoverPinned);
     const header = document.createElement("div");
     header.className = "day-popover-date";
     const title = document.createElement("strong");
@@ -641,7 +651,11 @@
   dayPopover.addEventListener("mouseenter", () => {
     window.clearTimeout(popoverHideTimer);
   });
-  dayPopover.addEventListener("mouseleave", hideDayPopover);
+  dayPopover.addEventListener("mouseleave", () => {
+    if (popoverPinned) {
+      hideDayPopover();
+    }
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       hideDayPopover();
@@ -655,7 +669,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=14").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=15").catch(() => {});
     });
   }
 })();
