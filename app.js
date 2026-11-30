@@ -164,6 +164,10 @@
       if (dayPeople.length > 0) {
         cell.classList.add("has-people");
         cell.tabIndex = 0;
+        cell.addEventListener("mouseenter", (event) => {
+          showDayPopover(dayPeople, date, event.clientX, event.clientY);
+        });
+        cell.addEventListener("mouseleave", hideDayPopover);
         cell.addEventListener("focus", () => {
           const rect = cell.getBoundingClientRect();
           showDayPopover(dayPeople, date, rect.right - 10, rect.top + 20);
@@ -582,7 +586,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=6").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=7").catch(() => {});
     });
   }
 })();
