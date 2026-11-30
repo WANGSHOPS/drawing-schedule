@@ -17,6 +17,7 @@
   let adminToken = sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
   let toastTimer = null;
   let renderedDayPeople = new Map();
+  let popoverHideTimer = null;
 
   const calendarGrid = document.querySelector("#calendar-grid");
   const calendarTitle = document.querySelector("#calendar-title");
@@ -168,7 +169,7 @@
         cell.addEventListener("mouseenter", (event) => {
           showDayPopover(dayPeople, date, event.clientX, event.clientY);
         });
-        cell.addEventListener("mouseleave", hideDayPopover);
+        cell.addEventListener("mouseleave", scheduleHideDayPopover);
         cell.addEventListener("focus", () => {
           const rect = cell.getBoundingClientRect();
           showDayPopover(dayPeople, date, rect.right - 10, rect.top + 20);
@@ -195,8 +196,14 @@
   }
 
   function hideDayPopover() {
+    window.clearTimeout(popoverHideTimer);
     dayPopover.classList.remove("visible");
     dayPopover.hidden = true;
+  }
+
+  function scheduleHideDayPopover() {
+    window.clearTimeout(popoverHideTimer);
+    popoverHideTimer = window.setTimeout(hideDayPopover, 350);
   }
 
   function showDayPopover(dayPeople, date, x, y) {
@@ -218,6 +225,46 @@
     count.textContent = `共 ${dayPeople.length} 人`;
     header.append(title, count);
 
+    if (isWidgetMode) {
+      const controls = document.createElement("div");
+      controls.className = "popover-controls";
+      const opacityLabel = document.createElement("label");
+      opacityLabel.textContent = "显示不透明度";
+      const opacityInput = document.createElement("input");
+      opacityInput.type = "range";
+      opacityInput.min = "40";
+      opacityInput.max = "100";
+      opacityInput.step = "5";
+      const savedOpacity = Math.min(
+        100,
+        Math.max(
+          40,
+          Number(localStorage.getItem("calendar-widget-opacity")) || 94,
+        ),
+      );
+      opacityInput.value = String(savedOpacity);
+      const opacityValue = document.createElement("output");
+      opacityValue.className = "popover-opacity-value";
+      opacityValue.textContent = `${savedOpacity}%`;
+      dayPopover.style.setProperty(
+        "--overlay-alpha",
+        String(savedOpacity / 100),
+      );
+      opacityInput.addEventListener("input", () => {
+        const value = Number(opacityInput.value);
+        dayPopover.style.setProperty("--overlay-alpha", String(value / 100));
+        opacityValue.textContent = `${value}%`;
+        localStorage.setItem("calendar-widget-opacity", String(value));
+      });
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "popover-close";
+      close.textContent = "返回月历";
+      close.addEventListener("click", hideDayPopover);
+      controls.append(opacityLabel, opacityInput, opacityValue, close);
+      dayPopover.append(controls);
+    }
+
     const list = document.createElement("div");
     list.className = "day-popover-list";
     dayPeople.forEach((person) => {
@@ -232,7 +279,8 @@
       row.append(name, role);
       list.appendChild(row);
     });
-    dayPopover.append(header, list);
+    dayPopover.prepend(header);
+    dayPopover.append(list);
 
     if (isWidgetMode) {
       dayPopover.style.left = "";
@@ -583,13 +631,22 @@
     if (!cell || cell.contains(event.relatedTarget)) {
       return;
     }
-    hideDayPopover();
+    scheduleHideDayPopover();
   }
 
   calendarGrid.addEventListener("pointerover", handleCalendarHover);
   calendarGrid.addEventListener("mouseover", handleCalendarHover);
   calendarGrid.addEventListener("pointerout", handleCalendarLeave);
   calendarGrid.addEventListener("mouseout", handleCalendarLeave);
+  dayPopover.addEventListener("mouseenter", () => {
+    window.clearTimeout(popoverHideTimer);
+  });
+  dayPopover.addEventListener("mouseleave", hideDayPopover);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      hideDayPopover();
+    }
+  });
   updateClock();
   window.setInterval(updateClock, 1000);
   loadPeople();
@@ -598,7 +655,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=11").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=12").catch(() => {});
     });
   }
 })();
