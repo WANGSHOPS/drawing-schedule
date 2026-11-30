@@ -764,11 +764,60 @@ footer {
 }
 
 .widget-mode .day-popover {
-  width: min(430px, calc(100vw - 24px));
+  inset: 0;
+  z-index: 99999;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: 34px;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 92% 4%, rgba(228, 145, 85, 0.16), transparent 34%),
+    #f7f9f6;
+  box-shadow: none;
+  transform: none;
+}
+
+.widget-mode .day-popover.visible {
+  transform: none;
+}
+
+.widget-mode .day-popover-date {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+}
+
+.widget-mode .day-popover-date strong {
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+}
+
+.widget-mode .day-popover-date span {
+  font-size: 1rem;
+}
+
+.widget-mode .day-popover-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.widget-mode .day-popover-person {
+  min-height: 76px;
+  padding: 15px 18px;
+  border-radius: 15px;
 }
 
 .widget-mode .day-popover-name {
-  font-size: 1.22rem;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.widget-mode .day-popover-role {
+  font-size: 0.95rem;
 }
 
 .widget-mode .day-number {
@@ -882,5 +931,21 @@ footer {
   .widget-mode .person-tag {
     padding: 4px;
     font-size: 0.78rem;
+  }
+
+  .widget-mode .day-popover {
+    padding: 20px 15px;
+  }
+
+  .widget-mode .day-popover-date strong {
+    font-size: 1.55rem;
+  }
+
+  .widget-mode .day-popover-list {
+    grid-template-columns: 1fr;
+  }
+
+  .widget-mode .day-popover-name {
+    font-size: 1.45rem;
   }
 }

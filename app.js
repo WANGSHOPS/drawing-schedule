@@ -234,19 +234,24 @@
     });
     dayPopover.append(header, list);
 
-    const estimatedHeight = 72 + dayPeople.length * 45;
-    const popoverWidth = Math.min(430, window.innerWidth - 24);
-    let left = x + 18;
-    if (left + popoverWidth > window.innerWidth - 12) {
-      left = x - popoverWidth - 18;
+    if (isWidgetMode) {
+      dayPopover.style.left = "";
+      dayPopover.style.top = "";
+    } else {
+      const estimatedHeight = 72 + dayPeople.length * 45;
+      const popoverWidth = Math.min(430, window.innerWidth - 24);
+      let left = x + 18;
+      if (left + popoverWidth > window.innerWidth - 12) {
+        left = x - popoverWidth - 18;
+      }
+      left = Math.max(12, left);
+      let top = y + 14;
+      if (top + estimatedHeight > window.innerHeight - 12) {
+        top = Math.max(12, window.innerHeight - estimatedHeight - 12);
+      }
+      dayPopover.style.left = `${left}px`;
+      dayPopover.style.top = `${top}px`;
     }
-    left = Math.max(12, left);
-    let top = y + 14;
-    if (top + estimatedHeight > window.innerHeight - 12) {
-      top = Math.max(12, window.innerHeight - estimatedHeight - 12);
-    }
-    dayPopover.style.left = `${left}px`;
-    dayPopover.style.top = `${top}px`;
     dayPopover.hidden = false;
     requestAnimationFrame(() => dayPopover.classList.add("visible"));
   }
@@ -593,7 +598,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=8").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=9").catch(() => {});
     });
   }
 })();
