@@ -203,7 +203,7 @@
 
   function scheduleHideDayPopover() {
     window.clearTimeout(popoverHideTimer);
-    popoverHideTimer = window.setTimeout(hideDayPopover, 350);
+    popoverHideTimer = window.setTimeout(hideDayPopover, 60);
   }
 
   function showDayPopover(dayPeople, date, x, y) {
@@ -655,7 +655,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=13").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=14").catch(() => {});
     });
   }
 })();
