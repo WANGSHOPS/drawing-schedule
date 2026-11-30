@@ -19,6 +19,7 @@
   let renderedDayPeople = new Map();
   let popoverHideTimer = null;
   let popoverPinned = false;
+  let hoveredCell = null;
 
   const calendarGrid = document.querySelector("#calendar-grid");
   const calendarTitle = document.querySelector("#calendar-title");
@@ -168,9 +169,9 @@
         cell.classList.add("has-people");
         cell.tabIndex = 0;
         cell.addEventListener("mouseenter", (event) => {
+          hoveredCell = cell;
           showDayPopover(dayPeople, date, event.clientX, event.clientY);
         });
-        cell.addEventListener("mouseleave", scheduleHideDayPopover);
         cell.addEventListener("focus", () => {
           const rect = cell.getBoundingClientRect();
           showDayPopover(dayPeople, date, rect.right - 10, rect.top + 20);
@@ -204,6 +205,7 @@
   function hideDayPopover() {
     window.clearTimeout(popoverHideTimer);
     popoverPinned = false;
+    hoveredCell = null;
     dayPopover.classList.remove("pinned");
     dayPopover.classList.remove("visible");
     dayPopover.hidden = true;
@@ -632,6 +634,7 @@
     }
     const entry = renderedDayPeople.get(cell.dataset.date);
     if (entry) {
+      hoveredCell = cell;
       showDayPopover(entry.people, entry.date, event.clientX, event.clientY);
     }
   }
@@ -646,8 +649,20 @@
 
   calendarGrid.addEventListener("pointerover", handleCalendarHover);
   calendarGrid.addEventListener("mouseover", handleCalendarHover);
-  calendarGrid.addEventListener("pointerout", handleCalendarLeave);
-  calendarGrid.addEventListener("mouseout", handleCalendarLeave);
+  document.addEventListener("mousemove", (event) => {
+    if (!hoveredCell || popoverPinned) {
+      return;
+    }
+    const rect = hoveredCell.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    ) {
+      hideDayPopover();
+    }
+  });
   dayPopover.addEventListener("mouseenter", () => {
     window.clearTimeout(popoverHideTimer);
   });
@@ -669,7 +684,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=15").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=16").catch(() => {});
     });
   }
 })();
