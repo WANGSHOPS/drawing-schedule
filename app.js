@@ -232,13 +232,13 @@
       opacityLabel.textContent = "显示不透明度";
       const opacityInput = document.createElement("input");
       opacityInput.type = "range";
-      opacityInput.min = "40";
+      opacityInput.min = "0";
       opacityInput.max = "100";
-      opacityInput.step = "5";
+      opacityInput.step = "1";
       const savedOpacity = Math.min(
         100,
         Math.max(
-          40,
+          0,
           Number(localStorage.getItem("calendar-widget-opacity")) || 94,
         ),
       );
@@ -655,7 +655,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=12").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=13").catch(() => {});
     });
   }
 })();
