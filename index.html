@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="施工图与效果图人员共享日历，支持实时同步和管理员管理。"
+    />
+    <meta name="theme-color" content="#174f43" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="制图时间表" />
+    <title>施工图 / 效果图时间表</title>
+    <link rel="manifest" href="manifest.webmanifest?v=2" />
+    <link rel="icon" href="icons/avatar-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/avatar-192.png" />
+    <link rel="stylesheet" href="styles.css?v=2" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-avatar">
+            <img src="icons/avatar-192.png" alt="小程序头像" />
+          </div>
+          <div>
+            <p class="eyebrow">SHARED DRAWING SCHEDULE</p>
+            <h1>施工图 / 效果图时间表</h1>
+            <p class="tagline">同一份日历，实时同步</p>
+          </div>
+        </div>
+        <div class="clock-block">
+          <strong id="clock-time">--:--:--</strong>
+          <span id="clock-date">正在读取本机时间</span>
+        </div>
+        <button class="admin-entry" id="open-admin" type="button">管理员</button>
+      </header>
+
+      <section class="status-strip">
+        <span class="connection-dot" id="connection-dot"></span>
+        <span id="connection-text">正在连接共享日历…</span>
+        <span class="legend">
+          <i class="legend-dot construction-dot"></i>施工图
+          <i class="legend-dot effect-dot"></i>效果图
+        </span>
+      </section>
+
+      <div class="workspace">
+        <section class="calendar-card" aria-labelledby="calendar-title">
+          <div class="calendar-heading">
+            <div>
+              <p class="eyebrow">TEAM CALENDAR</p>
+              <h2 id="calendar-title">共享月历</h2>
+            </div>
+            <div class="calendar-controls">
+              <button class="icon-button" id="prev-month" type="button" aria-label="上个月">‹</button>
+              <button class="today-button" id="today-button" type="button">今天</button>
+              <button class="icon-button" id="next-month" type="button" aria-label="下个月">›</button>
+            </div>
+          </div>
+
+          <div class="weekdays" aria-hidden="true">
+            <span>周一</span>
+            <span>周二</span>
+            <span>周三</span>
+            <span>周四</span>
+            <span>周五</span>
+            <span>周六</span>
+            <span>周日</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </section>
+
+        <aside class="side-column">
+          <section class="entry-card" aria-labelledby="entry-title">
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">MY SCHEDULE</p>
+                <h2 id="entry-title">填写我的日期</h2>
+              </div>
+              <button class="new-button" id="new-person" type="button">新建人员</button>
+            </div>
+
+            <label for="person-name">姓名</label>
+            <input id="person-name" type="text" maxlength="30" autocomplete="off" placeholder="输入姓名即可操作" />
+            <p class="helper" id="person-hint">输入已有姓名会载入此人；输入新姓名会创建人员。</p>
+
+            <fieldset>
+              <legend>人员类型</legend>
+              <div class="role-options">
+                <label class="role-option construction-option">
+                  <input type="radio" name="person-role" value="construction" />
+                  <span><i></i>施工图</span>
+                </label>
+                <label class="role-option effect-option">
+                  <input type="radio" name="person-role" value="effect" />
+                  <span><i></i>效果图</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <label for="person-date">显示日期</label>
+            <input id="person-date" type="date" />
+            <p class="helper">每人只能显示在一个日期；改选日期后原日期会自动移除。</p>
+
+            <button class="save-button" id="save-person" type="button">保存到共享日历</button>
+            <p class="form-message" id="form-message" role="status"></p>
+          </section>
+
+          <section class="admin-card" id="admin-card" hidden>
+            <div class="card-heading">
+              <div>
+                <p class="eyebrow">ADMIN</p>
+                <h2>管理员管理</h2>
+              </div>
+              <button class="text-button" id="admin-logout" type="button">退出</button>
+            </div>
+            <div class="admin-people" id="admin-people"></div>
+          </section>
+        </aside>
+      </div>
+
+      <footer>
+        <p>人员输入姓名即可进入共享日历。请使用真实姓名，避免重名冲突。</p>
+      </footer>
+    </main>
+
+    <dialog class="admin-dialog" id="admin-dialog">
+      <form method="dialog" class="dialog-card" id="admin-login-form">
+        <button class="dialog-close" value="cancel" aria-label="关闭">×</button>
+        <p class="eyebrow">ADMIN LOGIN</p>
+        <h2>管理员登录</h2>
+        <label for="admin-name">管理员姓名</label>
+        <input id="admin-name" type="text" autocomplete="username" value="王述涵" />
+        <label for="admin-password">密码</label>
+        <input id="admin-password" type="password" autocomplete="current-password" />
+        <p class="form-message" id="admin-message" role="status"></p>
+        <button class="save-button" id="admin-login" type="button">登录</button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="vendor/supabase.js"></script>
+    <script src="app.js?v=2"></script>
+  </body>
+</html>
