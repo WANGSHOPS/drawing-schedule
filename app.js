@@ -551,7 +551,7 @@
 
   personDate.value = localIsoDate(new Date());
   window.addEventListener("scroll", hideDayPopover, true);
-  calendarGrid.addEventListener("pointerover", (event) => {
+  function handleCalendarHover(event) {
     const cell = event.target.closest(".day-cell.has-people");
     if (!cell || !calendarGrid.contains(cell)) {
       return;
@@ -560,14 +560,20 @@
     if (entry) {
       showDayPopover(entry.people, entry.date, event.clientX, event.clientY);
     }
-  });
-  calendarGrid.addEventListener("pointerout", (event) => {
+  }
+
+  function handleCalendarLeave(event) {
     const cell = event.target.closest(".day-cell.has-people");
     if (!cell || cell.contains(event.relatedTarget)) {
       return;
     }
     hideDayPopover();
-  });
+  }
+
+  calendarGrid.addEventListener("pointerover", handleCalendarHover);
+  calendarGrid.addEventListener("mouseover", handleCalendarHover);
+  calendarGrid.addEventListener("pointerout", handleCalendarLeave);
+  calendarGrid.addEventListener("mouseout", handleCalendarLeave);
   updateClock();
   window.setInterval(updateClock, 1000);
   loadPeople();
@@ -576,7 +582,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=6").catch(() => {});
     });
   }
 })();
