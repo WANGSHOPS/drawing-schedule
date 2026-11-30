@@ -1,12 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "team-drawing-calendar-v2";
+const CACHE_NAME = "team-drawing-calendar-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=2",
-  "./app.js?v=2",
-  "./manifest.webmanifest?v=2",
+  "./styles.css?v=3",
+  "./app.js?v=3",
+  "./manifest.webmanifest?v=3",
   "./vendor/supabase.js",
   "./icons/avatar-192.png",
   "./icons/avatar-512.png",

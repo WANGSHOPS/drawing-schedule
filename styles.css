@@ -598,6 +598,75 @@ footer {
   transform: translateY(0);
 }
 
+.widget-mode body {
+  background: #f7f8f5;
+}
+
+.widget-mode .app-shell {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+}
+
+.widget-mode .topbar,
+.widget-mode .status-strip,
+.widget-mode .side-column,
+.widget-mode footer {
+  display: none !important;
+}
+
+.widget-mode .workspace {
+  display: block;
+}
+
+.widget-mode .calendar-card {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 22px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: none;
+}
+
+.widget-mode .calendar-heading {
+  margin-bottom: 14px;
+}
+
+.widget-mode .calendar-heading h2 {
+  font-size: 1.38rem;
+}
+
+.widget-mode .calendar-controls .icon-button,
+.widget-mode .calendar-controls .today-button {
+  min-height: 38px;
+}
+
+.widget-mode .weekdays span {
+  font-size: 0.82rem;
+}
+
+.widget-mode .day-cell {
+  min-height: 120px;
+  padding: 10px;
+}
+
+.widget-mode .person-tag {
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.widget-mode .day-number {
+  min-width: 30px;
+  height: 30px;
+  font-size: 0.82rem;
+}
+
 @media (max-width: 1050px) {
   .workspace {
     grid-template-columns: 1fr;
@@ -681,5 +750,27 @@ footer {
     right: 8px;
     left: 8px;
     text-align: center;
+  }
+
+  .widget-mode .calendar-card {
+    padding: 10px 7px;
+  }
+
+  .widget-mode .calendar-heading h2 {
+    font-size: 1.12rem;
+  }
+
+  .widget-mode .weekdays span {
+    font-size: 0.66rem;
+  }
+
+  .widget-mode .day-cell {
+    min-height: 94px;
+    padding: 5px;
+  }
+
+  .widget-mode .person-tag {
+    padding: 4px;
+    font-size: 0.78rem;
   }
 }
