@@ -745,6 +745,17 @@ footer {
   padding: 10px;
 }
 
+.widget-mode .day-cell.has-people:hover {
+  z-index: 8;
+  transform: scale(1.15);
+  transform-origin: center;
+}
+
+.widget-mode .day-cell.has-people:hover .person-tag {
+  padding: 8px 9px;
+  font-size: 1.22rem;
+}
+
 .widget-mode .person-tag {
   padding: 6px 8px;
   border-radius: 8px;

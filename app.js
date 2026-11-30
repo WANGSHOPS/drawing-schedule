@@ -7,6 +7,7 @@
   const LAST_NAME_KEY = "drawing-calendar-name";
 
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const isWidgetMode = document.documentElement.classList.contains("widget-mode");
   const today = new Date();
   let viewYear = today.getFullYear();
   let viewMonth = today.getMonth();
@@ -179,7 +180,13 @@
           }
         });
       }
-      cell.addEventListener("click", () => {
+      cell.addEventListener("click", (event) => {
+        if (isWidgetMode) {
+          if (dayPeople.length > 0) {
+            showDayPopover(dayPeople, date, event.clientX, event.clientY);
+          }
+          return;
+        }
         personDate.value = isoDate;
         personDate.focus();
       });
@@ -586,7 +593,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=7").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=8").catch(() => {});
     });
   }
 })();
