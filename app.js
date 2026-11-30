@@ -15,6 +15,7 @@
   let adminEditingId = null;
   let adminToken = sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
   let toastTimer = null;
+  let renderedDayPeople = new Map();
 
   const calendarGrid = document.querySelector("#calendar-grid");
   const calendarTitle = document.querySelector("#calendar-title");
@@ -115,6 +116,7 @@
     }).format(new Date(viewYear, viewMonth, 1));
     calendarTitle.textContent = `${monthLabel} · 共享月历`;
     calendarGrid.replaceChildren();
+    renderedDayPeople = new Map();
 
     const firstDay = new Date(viewYear, viewMonth, 1);
     const mondayOffset = (firstDay.getDay() + 6) % 7;
@@ -145,6 +147,8 @@
       const dayPeople = people
         .filter((person) => person.calendar_date === isoDate)
         .sort((left, right) => left.name.localeCompare(right.name, "zh-CN"));
+      cell.dataset.date = isoDate;
+      renderedDayPeople.set(isoDate, { date, people: dayPeople });
       const names = document.createElement("div");
       names.className = "day-people";
       dayPeople.forEach((person) => {
@@ -160,15 +164,10 @@
       if (dayPeople.length > 0) {
         cell.classList.add("has-people");
         cell.tabIndex = 0;
-        const showPopover = (event) => {
-          showDayPopover(dayPeople, date, event.clientX, event.clientY);
-        };
-        cell.addEventListener("mouseenter", showPopover);
         cell.addEventListener("focus", () => {
           const rect = cell.getBoundingClientRect();
           showDayPopover(dayPeople, date, rect.right - 10, rect.top + 20);
         });
-        cell.addEventListener("mouseleave", hideDayPopover);
         cell.addEventListener("blur", hideDayPopover);
         cell.addEventListener("keydown", (event) => {
           if (event.key === "Escape") {
@@ -552,6 +551,23 @@
 
   personDate.value = localIsoDate(new Date());
   window.addEventListener("scroll", hideDayPopover, true);
+  calendarGrid.addEventListener("pointerover", (event) => {
+    const cell = event.target.closest(".day-cell.has-people");
+    if (!cell || !calendarGrid.contains(cell)) {
+      return;
+    }
+    const entry = renderedDayPeople.get(cell.dataset.date);
+    if (entry) {
+      showDayPopover(entry.people, entry.date, event.clientX, event.clientY);
+    }
+  });
+  calendarGrid.addEventListener("pointerout", (event) => {
+    const cell = event.target.closest(".day-cell.has-people");
+    if (!cell || cell.contains(event.relatedTarget)) {
+      return;
+    }
+    hideDayPopover();
+  });
   updateClock();
   window.setInterval(updateClock, 1000);
   loadPeople();
@@ -560,7 +576,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
     });
   }
 })();
