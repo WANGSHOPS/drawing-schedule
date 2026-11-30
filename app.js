@@ -37,6 +37,7 @@
   const openAdmin = document.querySelector("#open-admin");
   const adminLogout = document.querySelector("#admin-logout");
   const toast = document.querySelector("#toast");
+  const dayPopover = document.querySelector("#day-popover");
 
   function localIsoDate(date) {
     const year = date.getFullYear();
@@ -141,27 +142,103 @@
       number.className = "day-number";
       number.textContent = String(dayNumber);
 
+      const dayPeople = people
+        .filter((person) => person.calendar_date === isoDate)
+        .sort((left, right) => left.name.localeCompare(right.name, "zh-CN"));
       const names = document.createElement("div");
       names.className = "day-people";
-      people
-        .filter((person) => person.calendar_date === isoDate)
-        .sort((left, right) => left.name.localeCompare(right.name, "zh-CN"))
-        .forEach((person) => {
+      dayPeople.forEach((person) => {
           const tag = document.createElement("span");
           tag.className = `person-tag ${person.role}`;
           tag.textContent = person.name;
           tag.title =
             `${person.name} · ${person.role === "construction" ? "施工图" : "效果图"}`;
           names.appendChild(tag);
-        });
+      });
 
       cell.append(number, names);
+      if (dayPeople.length > 0) {
+        cell.classList.add("has-people");
+        cell.tabIndex = 0;
+        const showPopover = (event) => {
+          showDayPopover(dayPeople, date, event.clientX, event.clientY);
+        };
+        cell.addEventListener("mouseenter", showPopover);
+        cell.addEventListener("focus", () => {
+          const rect = cell.getBoundingClientRect();
+          showDayPopover(dayPeople, date, rect.right - 10, rect.top + 20);
+        });
+        cell.addEventListener("mouseleave", hideDayPopover);
+        cell.addEventListener("blur", hideDayPopover);
+        cell.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            hideDayPopover();
+          }
+        });
+      }
       cell.addEventListener("click", () => {
         personDate.value = isoDate;
         personDate.focus();
       });
       calendarGrid.appendChild(cell);
     }
+  }
+
+  function hideDayPopover() {
+    dayPopover.classList.remove("visible");
+    dayPopover.hidden = true;
+  }
+
+  function showDayPopover(dayPeople, date, x, y) {
+    if (!dayPeople.length) {
+      hideDayPopover();
+      return;
+    }
+
+    dayPopover.replaceChildren();
+    const header = document.createElement("div");
+    header.className = "day-popover-date";
+    const title = document.createElement("strong");
+    title.textContent = new Intl.DateTimeFormat("zh-CN", {
+      month: "long",
+      day: "numeric",
+      weekday: "long",
+    }).format(date);
+    const count = document.createElement("span");
+    count.textContent = `共 ${dayPeople.length} 人`;
+    header.append(title, count);
+
+    const list = document.createElement("div");
+    list.className = "day-popover-list";
+    dayPeople.forEach((person) => {
+      const row = document.createElement("div");
+      row.className = `day-popover-person ${person.role}`;
+      const name = document.createElement("span");
+      name.className = "day-popover-name";
+      name.textContent = person.name;
+      const role = document.createElement("span");
+      role.className = "day-popover-role";
+      role.textContent = person.role === "construction" ? "施工图" : "效果图";
+      row.append(name, role);
+      list.appendChild(row);
+    });
+    dayPopover.append(header, list);
+
+    const estimatedHeight = 72 + dayPeople.length * 45;
+    const popoverWidth = Math.min(430, window.innerWidth - 24);
+    let left = x + 18;
+    if (left + popoverWidth > window.innerWidth - 12) {
+      left = x - popoverWidth - 18;
+    }
+    left = Math.max(12, left);
+    let top = y + 14;
+    if (top + estimatedHeight > window.innerHeight - 12) {
+      top = Math.max(12, window.innerHeight - estimatedHeight - 12);
+    }
+    dayPopover.style.left = `${left}px`;
+    dayPopover.style.top = `${top}px`;
+    dayPopover.hidden = false;
+    requestAnimationFrame(() => dayPopover.classList.add("visible"));
   }
 
   function renderAdminPeople() {
@@ -474,6 +551,7 @@
   });
 
   personDate.value = localIsoDate(new Date());
+  window.addEventListener("scroll", hideDayPopover, true);
   updateClock();
   window.setInterval(updateClock, 1000);
   loadPeople();
@@ -482,7 +560,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=3").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
     });
   }
 })();
